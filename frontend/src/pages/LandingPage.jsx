@@ -76,9 +76,10 @@ function LandingPage() {
           and one is different. Identify the odd one out and submit your answer.
         </p>
 
+        {/* 🔴 CHANGE IS HERE */}
         <button
           className="cta-btn"
-          onClick={() => navigate('/game')}
+          onClick={() => navigate('/game-intro')}
         >
           Let’s Go
         </button>

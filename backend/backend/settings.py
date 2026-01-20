@@ -39,8 +39,9 @@ ALLOWED_HOSTS = ['localhost','127.0.0.1', 'localhost:5173']
 
 INSTALLED_APPS = [
     'django.contrib.staticfiles',
-    'hackathon',
+    'oddoneout'
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -73,25 +74,17 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
-    },
-    'student': {
-        'ENGINE': 'django.db.backends.mysql',
         'NAME': os.getenv('STUDENT_DB_NAME'),
         'USER': os.getenv('STUDENT_DB_USER'),
         'PASSWORD': os.getenv('STUDENT_DB_PASSWORD'),
         'HOST': os.getenv('STUDENT_DB_HOST'),
         'PORT': os.getenv('STUDENT_DB_PORT'),
-    },
+        'CONN_MAX_AGE': 0,
+    }
 }
 
-DATABASE_ROUTERS = [
-    'hackathon.db_router.HackathonDbRouter',
-]
+
+
 
 
 # Internationalization
@@ -117,3 +110,7 @@ STATICFILES_DIRS = [BASE_DIR.parent / 'frontend']
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+MIGRATION_MODULES = {
+    'oddoneout': None,
+}

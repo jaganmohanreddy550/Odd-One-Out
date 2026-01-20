@@ -27,6 +27,7 @@ function LandingPage() {
 
   return (
     <div className="landing-shell">
+      {/* Top Bar */}
       <div className="landing-topbar">
         <div className="landing-team">Team No: {user?.team_no ?? '--'}</div>
 
@@ -66,9 +67,21 @@ function LandingPage() {
         </div>
       </div>
 
+      {/* Main Content */}
       <main className="landing-center" aria-live="polite">
-        <h1 className="landing-title">Welcome to hackathon</h1>
-        <p className="landing-subtitle">This is your Starting point of your hackathon.</p>
+        <h1 className="landing-title">Odd One Out</h1>
+
+        <p className="landing-subtitle">
+          Each round shows four words. Three belong to the same category,
+          and one is different. Identify the odd one out and submit your answer.
+        </p>
+
+        <button
+          className="cta-btn"
+          onClick={() => navigate('/game')}
+        >
+          Let’s Go
+        </button>
       </main>
     </div>
   )

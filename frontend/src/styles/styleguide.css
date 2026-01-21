@@ -217,3 +217,39 @@ body.no-scroll {
     outline: none;
     box-shadow: 0 0 0 3px rgba(51, 119, 255, 0.3);
 }
+
+.landing-start-btn {
+    margin-top: 24px;
+    padding: 16px 48px;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(51, 119, 255, 0.4);
+}
+
+.landing-start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(51, 119, 255, 0.5);
+}
+
+.landing-start-btn:active {
+    transform: translateY(0);
+}
+
+/* Footer Copyright */
+.footer-copyright {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    padding-bottom: 1.5rem;
+    color: var(--dark-3);
+    font-size: 0.75rem;
+    font-family: 'Mulish', sans-serif;
+}

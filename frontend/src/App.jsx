@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LoginPage from './pages/LoginPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import GamePage from './pages/GamePage.jsx'
+import GamePlayPage from './pages/GamePlayPage.jsx'
+import LeaderboardPage from './pages/LeaderboardPage.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 
 function App() {
@@ -13,6 +16,30 @@ function App() {
         element={
           <RequireAuth>
             <LandingPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/game"
+        element={
+          <RequireAuth>
+            <GamePage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/gameplay"
+        element={
+          <RequireAuth>
+            <GamePlayPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/leaderboard"
+        element={
+          <RequireAuth>
+            <LeaderboardPage />
           </RequireAuth>
         }
       />

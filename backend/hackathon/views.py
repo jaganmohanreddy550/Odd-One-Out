@@ -17,7 +17,7 @@ from .auth import (
     verify_otp_via_gateway,
     verify_password,
 )
-from .models import AppUser, AppUserMember, AuthSession, OtpChallenge
+from .models import AppUser, AppUserMember, AuthSession, OtpChallenge, WordPair, SortonymWord
 
 
 def _normalize_phone(raw: str) -> str:
@@ -310,3 +310,87 @@ class ApiOtpVerifyView(View):
                 'user': {'id': user.id, 'username': user.username},
             }
         )
+
+
+class ApiWordsView(View):
+    """API endpoint to get random word pairs from sortonym_words table."""
+    
+    def get(self, request: HttpRequest) -> JsonResponse:
+        session = _get_session(request)
+        if session is None or not session.user.is_active:
+            return JsonResponse({'error': 'Unauthorized'}, status=401)
+        
+        # Get exclude_ids from query params (words already used)
+        exclude_ids_raw = request.GET.get('exclude', '')
+        exclude_ids = []
+        if exclude_ids_raw:
+            try:
+                exclude_ids = [int(x) for x in exclude_ids_raw.split(',') if x.strip()]
+            except ValueError:
+                pass
+        
+        # Get a random word from sortonym_words table (using 'student' database)
+        words_qs = SortonymWord.objects.using('student').all()
+        if exclude_ids:
+            words_qs = words_qs.exclude(word_id__in=exclude_ids)
+        
+        # Get random word pair
+        word_entry = words_qs.order_by('?').first()
+        
+        if word_entry is None:
+            # If no more words available, return empty
+            return JsonResponse({
+                'words': [],
+                'pair_id': None,
+                'has_more': False
+            })
+        
+        # Collect all non-null words and shuffle them
+        import random
+        words = []
+        if word_entry.word1:
+            words.append(word_entry.word1)
+        if word_entry.word2:
+            words.append(word_entry.word2)
+        if word_entry.word3:
+            words.append(word_entry.word3)
+        if word_entry.word4:
+            words.append(word_entry.word4)
+        
+        random.shuffle(words)
+        
+        return JsonResponse({
+            'words': words,
+            'pair_id': word_entry.word_id,
+            'anchor_word': word_entry.anchor_word,
+            'odd_one': word_entry.odd_one,
+            'has_more': words_qs.exclude(word_id=word_entry.word_id).exists()
+        })
+
+
+from .utils import get_leaderboard_data, save_score
+
+class ApiLeaderboardView(View):
+    def get(self, request: HttpRequest) -> JsonResponse:
+        return JsonResponse({'leaderboard': get_leaderboard_data()})
+    
+    def post(self, request: HttpRequest) -> JsonResponse:
+        # Submit score
+        session = _get_session(request)
+        if session is None:
+            return JsonResponse({'error': 'Unauthorized'}, status=401)
+            
+        payload = _json_body(request)
+        score = payload.get('score')
+        
+        if score is None:
+             return JsonResponse({'error': 'Score required'}, status=400)
+             
+        user_data = {
+            'username': session.member.name if session.member else session.user.username,
+            'team_no': session.user.team_no
+        }
+        
+        updated_board = save_score(user_data, float(score))
+        return JsonResponse({'status': 'ok', 'rank': -1}) # Rank calculation can be done frontend or improved here
+

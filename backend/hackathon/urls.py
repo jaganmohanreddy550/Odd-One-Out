@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import ApiLoginView, ApiLogoutView, ApiMeView, ApiOtpRequestView, ApiOtpVerifyView, HealthView
+from .views import ApiLoginView, ApiLogoutView, ApiMeView, ApiOtpRequestView, ApiOtpVerifyView, ApiWordsView, HealthView, ApiLeaderboardView
 
 urlpatterns = [
     path('', HealthView.as_view(), name='health'),
@@ -9,4 +9,6 @@ urlpatterns = [
     path('api/otp/verify', ApiOtpVerifyView.as_view(), name='api_otp_verify'),
     path('api/me', ApiMeView.as_view(), name='api_me'),
     path('api/logout', ApiLogoutView.as_view(), name='api_logout'),
+    path('api/words', ApiWordsView.as_view(), name='api_words'),
+    path('api/leaderboard', ApiLeaderboardView.as_view(), name='api_leaderboard'),
 ]

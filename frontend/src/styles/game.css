@@ -1,0 +1,79 @@
+.game-shell {
+  min-height: 100vh;
+  padding: 120px 24px 40px;
+  text-align: center;
+  background: var(--light-1);
+}
+
+.game-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--dark-1);
+}
+
+.game-subtitle {
+  margin-top: 8px;
+  font-size: 18px;
+  color: var(--dark-2);
+}
+
+.game-board {
+  margin-top: 48px;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+.word-box {
+  width: 280px;
+  min-height: 240px;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-content: flex-start;
+}
+
+.word-box.blue {
+  background: var(--primary-subtle);
+  border: 2px dashed var(--primary);
+}
+
+.word-box.red {
+  background: #ffeaea;
+  border: 2px dashed var(--error);
+  justify-content: center;
+  align-items: center;
+}
+
+.word-tile {
+  padding: 12px 18px;
+  border-radius: 9999px;
+  background: var(--white);
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  cursor: grab;
+  border: 1px solid var(--light-2);
+}
+
+.word-tile.selected {
+  background: var(--error);
+  color: white;
+  cursor: pointer;
+}
+
+.drop-text {
+  font-weight: 600;
+  color: var(--dark-3);
+}
+
+.game-submit {
+  margin-top: 48px;
+}
+
+.game-submit:disabled {
+  background: var(--dark-4);
+  cursor: not-allowed;
+}

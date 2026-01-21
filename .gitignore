@@ -7,3 +7,10 @@ frontend/node_modules
 # python
 __pycache__/
 *.pyc
+
+# virtual environment
+venv/
+backend/venv/
+
+# environment variables
+.env

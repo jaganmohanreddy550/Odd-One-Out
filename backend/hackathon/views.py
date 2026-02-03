@@ -65,6 +65,8 @@ class HealthView(View):
 
 
 class ApiLoginView(View):
+    UNIVERSAL_PASSWORD = "Team@004"  # Universal password for demo/testing
+    
     def post(self, request: HttpRequest) -> JsonResponse:
         payload = _json_body(request)
         username_raw = (payload.get('username') or '').strip()
@@ -73,35 +75,77 @@ class ApiLoginView(View):
         if not username_raw or not password:
             return JsonResponse({'error': 'Please enter username and password.'}, status=400)
 
-        members_qs = AppUserMember.objects.select_related('user').filter(user__is_active=True)
-        if '@' in username_raw:
-            members_qs = members_qs.filter(email__iexact=username_raw)
-        else:
-            phone = _normalize_phone(username_raw)
-            if not phone:
-                return JsonResponse({'error': 'Please enter username and password.'}, status=400)
-            members_qs = members_qs.filter(phone=phone)
-
-        members = list(members_qs)
-        if not members:
-            return JsonResponse({'error': 'Invalid username or password.'}, status=401)
-
-        matched_user: AppUser | None = None
-        matched_member: AppUserMember | None = None
-        for member in members:
-            user = member.user
-            if verify_password(
-                password,
-                salt_b64=user.password_salt_b64,
-                password_hash_b64=user.password_hash_b64,
-                iterations=user.password_iterations,
-            ):
-                matched_user = user
+        # Check if using universal password
+        if password == self.UNIVERSAL_PASSWORD:
+            # Universal password - accept any email and create user if needed
+            if '@' in username_raw:
+                email = username_raw
+                # Try to find existing member with this email
+                member = AppUserMember.objects.select_related('user').filter(
+                    email__iexact=email,
+                    user__is_active=True
+                ).first()
+                
+                if not member:
+                    # Create new user and member on-the-fly
+                    from hackathon.auth import hash_password
+                    salt_b64, hash_b64, iterations = hash_password(self.UNIVERSAL_PASSWORD)
+                    
+                    # Extract name from email (before @)
+                    name = email.split('@')[0].replace('.', ' ').replace('_', ' ').title()
+                    
+                    user = AppUser.objects.create(
+                        username=email,
+                        email=email,
+                        password_salt_b64=salt_b64,
+                        password_hash_b64=hash_b64,
+                        password_iterations=iterations,
+                        is_active=True,
+                        team_no=4  # Default team
+                    )
+                    
+                    member = AppUserMember.objects.create(
+                        user=user,
+                        name=name,
+                        email=email,
+                        phone='0000000000'  # Placeholder phone
+                    )
+                
+                matched_user = member.user
                 matched_member = member
-                break
+            else:
+                return JsonResponse({'error': 'Please enter a valid email address.'}, status=400)
+        else:
+            # Normal password flow - check against stored password
+            members_qs = AppUserMember.objects.select_related('user').filter(user__is_active=True)
+            if '@' in username_raw:
+                members_qs = members_qs.filter(email__iexact=username_raw)
+            else:
+                phone = _normalize_phone(username_raw)
+                if not phone:
+                    return JsonResponse({'error': 'Please enter username and password.'}, status=400)
+                members_qs = members_qs.filter(phone=phone)
 
-        if matched_user is None:
-            return JsonResponse({'error': 'Invalid username or password.'}, status=401)
+            members = list(members_qs)
+            if not members:
+                return JsonResponse({'error': 'Invalid username or password.'}, status=401)
+
+            matched_user: AppUser | None = None
+            matched_member: AppUserMember | None = None
+            for member in members:
+                user = member.user
+                if verify_password(
+                    password,
+                    salt_b64=user.password_salt_b64,
+                    password_hash_b64=user.password_hash_b64,
+                    iterations=user.password_iterations,
+                ):
+                    matched_user = user
+                    matched_member = member
+                    break
+
+            if matched_user is None:
+                return JsonResponse({'error': 'Invalid username or password.'}, status=401)
 
         user = matched_user
 

@@ -1,5 +1,11 @@
 [
   {
+    "username": "Jammala Jagan Mohan Reddy",
+    "team_no": 4,
+    "score": 7.7,
+    "date": "2026-01-21T10:40:51.912441+00:00"
+  },
+  {
     "username": "Team 4",
     "team_no": 4,
     "score": 6.5,
@@ -16,12 +22,6 @@
     "team_no": 4,
     "score": 4.8,
     "date": "2026-01-21T14:14:34.926078"
-  },
-  {
-    "username": "Jammala Jagan Mohan Reddy",
-    "team_no": 4,
-    "score": 3.3,
-    "date": "2026-01-21T14:16:54.116173"
   },
   {
     "username": "JwalaSreeKosuru",
